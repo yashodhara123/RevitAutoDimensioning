@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>RevitAutoDimensioningTool</Name>
+    <Assembly>RevitAutoDimensioningTool\RevitAutoDimensioningTool.dll</Assembly>
+    <AddInId>5BDBF062-5349-4428-8A16-B2C79FE7ECF1</AddInId>
+    <FullClassName>RevitAutoDimensioningTool.Application</FullClassName>
+    <VendorId>Development</VendorId>
+    <VendorDescription></VendorDescription>
+    <VendorEmail></VendorEmail>
+  </AddIn>
+</RevitAddIns>
