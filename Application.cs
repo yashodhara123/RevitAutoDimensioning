@@ -1,73 +1,57 @@
-﻿using Autodesk.Revit.UI;
+using Autodesk.Revit.UI;
 using Nice3point.Revit.Toolkit.External;
 using RevitAutoDimensioningTool.Commands;
 
-namespace RevitAutoDimensioningTool
+namespace RevitAutoDimensioningTool;
+
+public class Application : ExternalApplication
 {
-    /// <summary>
-    ///     Application entry point
-    /// </summary>
-    
-    public class Application : ExternalApplication
+    private const string TabName = "RevitToolKit";
+    private const string PanelName = "Auto Dimension";
+
+    public override void OnStartup()
     {
-        string _RevitAutoDimensioning;
-        string tabName = "RevitToolKit";
-        string panelName = "RevitAutoDimensioningTool";
-        public override void OnStartup()
+        var panel = GetOrCreatePanel(Application);
+        var assemblyPath = System.Reflection.Assembly.GetExecutingAssembly().Location;
+
+        var btnData = new PushButtonData(
+            "AutoDimension",
+            "Auto\nDimension",
+            assemblyPath,
+            typeof(RevitAutoDimensioningCommand).FullName)
         {
-            RibbonPanel panel = CreateCustomRibbon(Application);
-            string assemblyPath = System.Reflection.Assembly.GetExecutingAssembly().Location;
-            PushButtonData btnData = new PushButtonData("_RevitAutoDimensioning", "_RevitAutoDimensioning", assemblyPath, typeof(RevitAutoDimensioningCommand).FullName);
-            panel.AddItem(btnData);
-        }
+            ToolTip = "Automatically generate chain dimensions for walls, doors, and windows in the active plan view.",
+            LargeImage = LoadIcon("RibbonIcon32"),
+            Image = LoadIcon("RibbonIcon16")
+        };
 
-       
+        panel.AddItem(btnData);
+    }
 
-        private RibbonPanel CreateCustomRibbon(UIControlledApplication app)
+    private static RibbonPanel GetOrCreatePanel(UIControlledApplication app)
+    {
+        try { app.CreateRibbonTab(TabName); }
+        catch { /* Already exists */ }
+
+        try
         {
-            RibbonPanel _panel = null;
-            RibbonPanel _pluginmanagerpanel = null;
-            // Try to create the tab (will throw if it already exists)
-            try
-            {
-                app.CreateRibbonTab(tabName);
-            }
-            catch
-            {
-                // Tab already exists, do nothing
-            }
-
-            // Check if panel already exists under this tab
-            bool panelExists = false;
-            bool PluginManagerpanelExists = false;
-            try
-            {
-                IList<RibbonPanel> panels = app.GetRibbonPanels(tabName);
-                foreach (RibbonPanel panel in panels)
-                {
-                    if (panel.Name.Equals(panelName, StringComparison.InvariantCultureIgnoreCase))
-                    {
-                        _panel = panel;
-                        panelExists = true;
-                        //break;
-                    }
-
-
-                }
-            }
-            catch
-            {
-                // Tab doesn't exist or some error – ignore since we handle tab creation above
-            }
-
-            // Create panel only if it doesn't exist
-            if (!panelExists)
-            {
-
-                _panel = app.CreateRibbonPanel(tabName, panelName);
-            }
-
-            return _panel;
+            foreach (var panel in app.GetRibbonPanels(TabName))
+                if (panel.Name.Equals(PanelName, StringComparison.OrdinalIgnoreCase))
+                    return panel;
         }
+        catch { /* Fall through to create */ }
+
+        return app.CreateRibbonPanel(TabName, PanelName);
+    }
+
+    private static System.Windows.Media.ImageSource? LoadIcon(string resourceName)
+    {
+        try
+        {
+            var uri = new Uri(
+                $"pack://application:,,,/RevitAutoDimensioningTool;component/Resources/Icons/{resourceName}.png");
+            return new System.Windows.Media.Imaging.BitmapImage(uri);
+        }
+        catch { return null; }
     }
 }
